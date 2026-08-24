@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Regenerable: data.py re-downloads, main.py recomputes.
+data/raw/*.csv
+data/processed/*.csv
+
+# Figures ARE tracked — the README and the published report depend on them.

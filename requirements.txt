@@ -1,0 +1,10 @@
+numpy>=1.26
+pandas>=2.2
+scipy>=1.13
+scikit-learn>=1.5
+yfinance>=0.2.40
+matplotlib>=3.9
+
+# NOTE: hmmlearn is deliberately NOT a dependency. It ships no wheel for
+# Python 3.14 and needs MSVC build tools. src/ghmm.py implements the Gaussian
+# HMM (Baum-Welch + scaled forward/backward) in numpy instead.

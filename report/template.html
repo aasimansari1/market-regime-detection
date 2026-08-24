@@ -1,0 +1,621 @@
+<title>Nifty Volatility Regimes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+
+<style>
+  /* ---- light palette: complete, on bare :root ---- */
+  :root {
+    --bg:        #F1F3F6;
+    --surface:   #FFFFFF;
+    --plate:     #FFFFFF;
+    --ink:       #0E141B;
+    --ink-soft:  #2C3742;
+    --muted:     #5C6673;
+    --rule:      #D7DDE5;
+    --rule-firm: #B9C3CE;
+    --accent:    #1B3A6B;
+    --accent-bg: #E4EAF3;
+
+    --calm:         #2E7D32;
+    --transitional: #A97400;
+    --stressed:     #BF3A2B;
+    --calm-bg:         #E6F0E6;
+    --transitional-bg: #F6EDDA;
+    --stressed-bg:     #F7E6E3;
+
+    --win-bg:  #E6F0E6;
+    --lose-bg: #F7E6E3;
+
+    --measure: 34rem;
+    --wide: 62rem;
+  }
+
+  /* ---- dark: only token overrides; guarded so an explicit light choice wins ---- */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:        #0C1118;
+      --surface:   #131A23;
+      --plate:     #FFFFFF;
+      --ink:       #E4E9EF;
+      --ink-soft:  #C2CBD5;
+      --muted:     #8D99A6;
+      --rule:      #232E3A;
+      --rule-firm: #35424F;
+      --accent:    #86AAE2;
+      --accent-bg: #172436;
+
+      --calm:         #5FB865;
+      --transitional: #D6A032;
+      --stressed:     #E2705F;
+      --calm-bg:         #14251A;
+      --transitional-bg: #26200F;
+      --stressed-bg:     #2A1817;
+
+      --win-bg:  #14251A;
+      --lose-bg: #2A1817;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg:        #0C1118;
+    --surface:   #131A23;
+    --plate:     #FFFFFF;
+    --ink:       #E4E9EF;
+    --ink-soft:  #C2CBD5;
+    --muted:     #8D99A6;
+    --rule:      #232E3A;
+    --rule-firm: #35424F;
+    --accent:    #86AAE2;
+    --accent-bg: #172436;
+
+    --calm:         #5FB865;
+    --transitional: #D6A032;
+    --stressed:     #E2705F;
+    --calm-bg:         #14251A;
+    --transitional-bg: #26200F;
+    --stressed-bg:     #2A1817;
+
+    --win-bg:  #14251A;
+    --lose-bg: #2A1817;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.68;
+    margin: 0;
+    padding: 0 1.5rem 6rem;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: var(--wide);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3.25rem;
+  }
+
+  .col { max-width: var(--measure); }
+
+  /* ---------- masthead ---------- */
+
+  header {
+    padding-top: 4.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1 {
+    font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.5rem, 7vw, 4.1rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    margin: 0;
+    max-width: 18ch;
+  }
+
+  .dek {
+    font-size: 1.2rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    max-width: 44ch;
+    margin: 0;
+  }
+
+  .rail {
+    border-top: 1px solid var(--rule-firm);
+    border-bottom: 1px solid var(--rule);
+    padding: 0.9rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2.25rem;
+    font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    font-size: 0.74rem;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+
+  .rail b {
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- sections ---------- */
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  h2 {
+    font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+    font-weight: 700;
+    font-size: 1.65rem;
+    letter-spacing: -0.018em;
+    line-height: 1.15;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  h3 {
+    font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    letter-spacing: -0.005em;
+    margin: 0;
+  }
+
+  p { margin: 0; }
+  p + p { margin-top: 0.85rem; }
+
+  strong { font-weight: 600; }
+
+  em.term {
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  code {
+    font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    font-size: 0.86em;
+    background: var(--accent-bg);
+    color: var(--accent);
+    padding: 0.08em 0.34em;
+  }
+
+  /* ---------- verdict band ---------- */
+
+  .verdict {
+    background: var(--surface);
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+    padding: 2rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .verdict-lead {
+    font-size: 1.35rem;
+    line-height: 1.45;
+    max-width: 40ch;
+    margin: 0;
+  }
+
+  .scores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+  }
+
+  .score {
+    background: var(--surface);
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .score .label {
+    font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .score .pair {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-family: Archivo, Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .score .mine { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; }
+  .score .vs   { font-size: 0.8rem; color: var(--muted); font-family: "IBM Plex Mono", monospace; }
+  .score .them { font-size: 1.05rem; font-weight: 500; color: var(--muted); }
+
+  .tag {
+    font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.16em 0.42em;
+    align-self: flex-start;
+  }
+  .tag.win  { background: var(--win-bg);  color: var(--calm); }
+  .tag.lose { background: var(--lose-bg); color: var(--stressed); }
+
+  /* ---------- tables ---------- */
+
+  .table-scroll { overflow-x: auto; }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 30rem;
+    font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  caption {
+    caption-side: top;
+    text-align: left;
+    font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 0.6rem;
+  }
+
+  th, td {
+    padding: 0.6rem 0.9rem;
+    text-align: right;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  thead th {
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--rule-firm);
+  }
+
+  th[scope="row"], td.rowlabel {
+    text-align: left;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: none; }
+
+  td.best { background: var(--win-bg); font-weight: 600; }
+
+  .swatch {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.5rem;
+    vertical-align: baseline;
+  }
+  .sw-calm         { background: var(--calm); }
+  .sw-transitional { background: var(--transitional); }
+  .sw-stressed     { background: var(--stressed); }
+
+  tr.row-stressed td.hero {
+    background: var(--stressed-bg);
+    color: var(--stressed);
+    font-weight: 600;
+  }
+
+  /* ---------- figures ---------- */
+
+  figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .plate {
+    background: var(--plate);
+    border: 1px solid var(--rule-firm);
+    padding: 0.5rem;
+    overflow-x: auto;
+  }
+
+  .plate img {
+    display: block;
+    width: 100%;
+    min-width: 34rem;
+    height: auto;
+  }
+
+  figcaption {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 60ch;
+  }
+
+  figcaption b {
+    font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-right: 0.5rem;
+  }
+
+  /* ---------- method rules ---------- */
+
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+  }
+
+  .rule-item {
+    background: var(--surface);
+    padding: 1.3rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .rule-item p {
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- limitations ---------- */
+
+  .limits {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    max-width: var(--measure);
+  }
+
+  .limits li {
+    padding-left: 1.4rem;
+    position: relative;
+    font-size: 0.97rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .limits li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    font-family: "IBM Plex Mono", monospace;
+  }
+
+  footer {
+    border-top: 1px solid var(--rule-firm);
+    padding-top: 1.1rem;
+    font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    font-size: 0.72rem;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 60ch;
+  }
+
+  a { color: var(--accent); }
+  a:focus-visible, :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 0 1.1rem 4rem; font-size: 16px; }
+    header { padding-top: 3rem; }
+    .verdict { padding: 1.5rem 1.1rem; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Walk-forward study · Hidden Markov Model</div>
+    <h1>Nifty Volatility Regimes</h1>
+    <p class="dek">A three-state HMM cleanly separates calm, transitional and stressed markets in the Nifty 50. Trading on that separation still loses to buy-and-hold — and the reason is the interesting part.</p>
+    <div class="rail">
+      <span>Instrument <b>Nifty 50</b></span>
+      <span>Sample <b>2010-01-04 → 2026-08-24</b></span>
+      <span>Out-of-sample <b>3,278 days</b></span>
+      <span>Refits <b>157</b></span>
+      <span>States <b>3</b></span>
+    </div>
+  </header>
+
+  <div class="verdict">
+    <p class="verdict-lead">The regime strategy halves the drawdown and still <strong>underperforms on Sharpe</strong>. Risk-adjusted, holding the index was better.</p>
+    <div class="scores">
+      <div class="score">
+        <span class="label">Max drawdown</span>
+        <span class="pair"><span class="mine">−19.0%</span><span class="vs">vs</span><span class="them">−38.4%</span></span>
+        <span class="tag win">Strategy wins</span>
+      </div>
+      <div class="score">
+        <span class="label">Sharpe ratio</span>
+        <span class="pair"><span class="mine">0.66</span><span class="vs">vs</span><span class="them">0.76</span></span>
+        <span class="tag lose">Strategy loses</span>
+      </div>
+      <div class="score">
+        <span class="label">CAGR</span>
+        <span class="pair"><span class="mine">6.1%</span><span class="vs">vs</span><span class="them">11.6%</span></span>
+        <span class="tag lose">Strategy loses</span>
+      </div>
+      <div class="score">
+        <span class="label">Turnover p.a.</span>
+        <span class="pair"><span class="mine">4.7×</span><span class="vs">vs</span><span class="them">0×</span></span>
+        <span class="tag lose">Strategy loses</span>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2>What the strategy actually did</h2>
+    <div class="col">
+      <p>Exposure was set by regime — 100% of capital in the calmest state, 60% in the transitional state, 20% in the stressed state — with the decision made on day <em class="term">t</em> earning the return of day <em class="term">t+1</em>, and 5 basis points charged on every unit of exposure traded.</p>
+      <p>It did the one thing it was designed to do. The March 2020 hole is 38% deep for buy-and-hold and 19% deep here. It paid for that protection with 5.5 points of annual return.</p>
+    </div>
+
+    <figure>
+      <div class="plate"><img src="{{EQUITY_PNG}}" alt="Three stacked panels: growth of one rupee for the regime strategy against buy-and-hold on a log scale, with the strategy tracking below the benchmark throughout; a drawdown panel where the benchmark reaches negative 38 percent in early 2020 against the strategy's negative 19 percent; and a step chart of strategy exposure switching between 0.2, 0.6 and 1.0."></div>
+      <figcaption><b>Fig. 1</b> The strategy line never catches the benchmark, but the drawdown panel shows where it earned its keep — the 2020 crash. Exposure (bottom) flickers more than a 25-day average regime length suggests, which is where the 4.7× turnover comes from.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Why it fails: the stressed regime pays the most</h2>
+    <div class="col">
+      <p>The premise behind every volatility-scaling rule is that high volatility predicts poor returns. In this sample it is simply false.</p>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <caption>Regime character, out-of-sample</caption>
+        <thead>
+          <tr>
+            <th scope="col" style="text-align:left">Regime</th>
+            <th scope="col">Days</th>
+            <th scope="col">Share</th>
+            <th scope="col">Ann. return</th>
+            <th scope="col">Ann. vol</th>
+            <th scope="col">Mean rvol₂₁</th>
+            <th scope="col">Avg run</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span class="swatch sw-calm"></span>Calm</th>
+            <td>1,258</td><td>38.4%</td><td>+15.7%</td><td>11.0%</td><td>0.106</td><td>28.6 d</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="swatch sw-transitional"></span>Transitional</th>
+            <td>1,420</td><td>43.3%</td><td>+2.7%</td><td>15.0%</td><td>0.143</td><td>24.9 d</td>
+          </tr>
+          <tr class="row-stressed">
+            <th scope="row"><span class="swatch sw-stressed"></span>Stressed</th>
+            <td>600</td><td>18.3%</td><td class="hero">+28.0%</td><td>25.5%</td><td>0.223</td><td>18.8 d</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col">
+      <p>The stressed regime carries the <strong>highest</strong> annualised return of the three, not the lowest. High-volatility stretches in the Nifty are dominated by violent <em class="term">recoveries</em> — April to December 2020 above all — and realised volatility stays elevated straight through them. A rule that de-risks on high volatility therefore sits out the best rallies in the sample.</p>
+      <p>"High vol, cut exposure" is intuition imported from US equity markets. Testing whether it transfers, and finding that it does not, is a more useful result than a tuned equity curve.</p>
+    </div>
+
+    <figure>
+      <div class="plate"><img src="{{REGIMES_PNG}}" alt="The Nifty 50 on a log scale from 2013 to 2026, shaded by regime — green for calm, amber for transitional, red for stressed — with red bands clustering around 2016, early 2020 and 2022; beneath it, filtered state probabilities switching sharply between zero and one."></div>
+      <figcaption><b>Fig. 2</b> Regimes assigned with no hindsight. Stressed bands do cluster around the real stress episodes, but they arrive several days after the turn — an HMM detects that a state has changed, it does not predict the change.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>The methodology is the result</h2>
+    <div class="col">
+      <p>A regime chart is trivially easy to fake, and most published ones are. Three rules separate an honest walk-forward study from a hindsight illusion, and this project enforces all three.</p>
+    </div>
+
+    <div class="rules">
+      <div class="rule-item">
+        <h3>Filtered, not smoothed</h3>
+        <p>The usual <code>predict_proba</code> runs forward–backward, so day <em class="term">t</em>'s label is informed by every later day. Only the forward recursion is used here: day <em class="term">t</em> sees data up to day <em class="term">t</em>.</p>
+      </div>
+      <div class="rule-item">
+        <h3>Refit forward, 157 times</h3>
+        <p>The model is refit every 21 trading days on an expanding window and applied only to the days that follow it — never fit once on all history and read backwards.</p>
+      </div>
+      <div class="rule-item">
+        <h3>Labels re-keyed each refit</h3>
+        <p>HMM state indices are arbitrary and reshuffle on every fit. States are re-sorted by mean realised volatility so "regime 0" means the same thing in 2014 and 2026.</p>
+      </div>
+    </div>
+
+    <div class="col">
+      <p>The cost of skipping them is measurable. Running the same strategy the easy way — one fit on the whole sample, smoothed states — produces a materially better-looking result built entirely on information that did not exist at the time.</p>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <caption>Honest walk-forward vs. the same strategy with hindsight</caption>
+        <thead>
+          <tr>
+            <th scope="col" style="text-align:left">Metric</th>
+            <th scope="col">Walk-forward</th>
+            <th scope="col">With lookahead</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Sharpe</th><td>0.66</td><td class="best">0.75</td></tr>
+          <tr><th scope="row">CAGR</th><td>6.1%</td><td class="best">8.5%</td></tr>
+          <tr><th scope="row">Max drawdown</th><td class="best">−19.0%</td><td>−20.4%</td></tr>
+          <tr><th scope="row">Calmar</th><td>0.32</td><td class="best">0.41</td></tr>
+          <tr><th scope="row">Turnover p.a.</th><td>4.7×</td><td class="best">2.2×</td></tr>
+          <tr><th scope="row">Label agreement</th><td colspan="2" style="text-align:left; color:var(--stressed); font-weight:600">51.2% of days</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col">
+      <p><strong>Half the regime labels change when hindsight is removed.</strong> That single number is the strongest argument in the study for why the filtered, walk-forward machinery is not optional — and the disagreements cluster precisely at turning points, which is where every decision matters.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What this does not establish</h2>
+    <ul class="limits">
+      <li>One market, one asset. Nothing here has been validated outside the Nifty 50.</li>
+      <li>One backtest path. There is no significance test yet, so the drawdown improvement could be a single lucky sample — a block bootstrap is the next thing to run.</li>
+      <li>One configuration. Three states, 21-day refits. No sensitivity grid over those choices has been run, and a result that survives only at one setting is not a result.</li>
+      <li>The exposure map (100 / 60 / 20) was chosen, not optimised. Searching over exposure maps on this same sample would reintroduce exactly the overfitting the walk-forward design exists to prevent.</li>
+      <li>Costs are a flat 5 bps spread with no market-impact term — optimistic at 4.7× annual turnover.</li>
+      <li>Regime labels lag turning points by construction. This is a detection method, not a forecast.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Nifty 50 and India VIX daily data via yfinance, 2010-01-04 to 2026-08-24 · 4,028 usable feature rows, 9 features · Gaussian HMM implemented from scratch in NumPy (Baum-Welch with scaled forward–backward), validated against synthetic data with known ground truth · Figures generated by the project pipeline; all results reproducible from a fixed seed.
+  </footer>
+
+</div>
