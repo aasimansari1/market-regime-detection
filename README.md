@@ -14,8 +14,7 @@ that result is honest and reportable, which is the point.
 **Short answer: it detects regimes well and still loses to buy-and-hold**, because
 the stressed regime carries the *highest* returns in this market. Details below.
 
-📄 **[Read the full write-up](https://USERNAME.github.io/market-regime-detection/)**
-· *(replace `USERNAME` after enabling GitHub Pages)*
+📄 **[Read the full write-up](https://aasimansari1.github.io/market-regime-detection/)**
 
 ![Regime-conditioned exposure versus buy and hold](outputs/equity.png)
 
