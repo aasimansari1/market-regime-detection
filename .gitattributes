@@ -1,0 +1,3 @@
+# Generated report pages: keep them out of the language stats
+docs/index.html linguist-generated
+report/index.html linguist-generated
